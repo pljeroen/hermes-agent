@@ -1,5 +1,5 @@
 ---
-name: test-driven-development
+name: tddv6-workflow
 description: Use when implementing any feature or bugfix, before writing implementation code. Enforces RED-GREEN-REFACTOR cycle with test-first approach.
 version: 1.1.0
 author: Hermes Agent (adapted from obra/superpowers)
@@ -304,7 +304,7 @@ When dispatching subagents for implementation, enforce TDD in the goal:
 delegate_task(
     goal="Implement [feature] using strict TDD",
     context="""
-    Follow test-driven-development skill:
+    Follow tddv6-workflow skill:
     1. Write failing test FIRST
     2. Run test to verify it fails
     3. Write minimal code to pass

@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [delegation, subagent, implementation, workflow, parallel]
-    related_skills: [writing-plans, requesting-code-review, test-driven-development]
+    related_skills: [writing-plans, requesting-code-review, tddv6-workflow]
 ---
 
 # Subagent-Driven Development
@@ -259,7 +259,7 @@ This skill EXECUTES plans created by the writing-plans skill:
 1. User requirements → writing-plans → implementation plan
 2. Implementation plan → subagent-driven-development → working code
 
-### With test-driven-development
+### With tddv6-workflow
 
 Implementer subagents should follow TDD:
 1. Write failing test first

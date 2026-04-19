@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [debugging, troubleshooting, problem-solving, root-cause, investigation]
-    related_skills: [test-driven-development, writing-plans, subagent-driven-development]
+    related_skills: [tddv6-workflow, writing-plans, subagent-driven-development]
 ---
 
 # Systematic Debugging
@@ -228,7 +228,7 @@ search_files("similar_pattern", path="src/", file_glob="*.py")
 - Simplest possible reproduction
 - Automated test if possible
 - MUST have before fixing
-- Use the `test-driven-development` skill
+- Use the `tddv6-workflow` skill
 
 ### 2. Implement Single Fix
 
@@ -347,7 +347,7 @@ delegate_task(
 )
 ```
 
-### With test-driven-development
+### With tddv6-workflow
 
 When fixing bugs:
 1. Write a test that reproduces the bug (RED)

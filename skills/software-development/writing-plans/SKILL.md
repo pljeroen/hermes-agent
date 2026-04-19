@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [planning, design, implementation, workflow, documentation]
-    related_skills: [subagent-driven-development, test-driven-development, requesting-code-review]
+    related_skills: [subagent-driven-development, tddv6-workflow, requesting-code-review]
 ---
 
 # Writing Implementation Plans
@@ -237,7 +237,7 @@ Every task that produces code should include the full TDD cycle:
 3. Write minimal code
 4. Run to verify pass
 
-See `test-driven-development` skill for details.
+See `tddv6-workflow` skill for details.
 
 ### Frequent Commits
 
