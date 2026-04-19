@@ -10057,6 +10057,73 @@ class AIAgent:
                         )
                         continue
 
+                    # ── Invalid tool-call arguments recovery ────────────
+                    # Minimax (even when routed through Fireworks/OpenRouter)
+                    # sometimes streams a partial or malformed JSON object as
+                    # tool-call arguments.  OpenRouter rejects it mid-stream
+                    # with:
+                    #   "minimax midstream error: invalid params,
+                    #    invalid function arguments json string"
+                    #
+                    # 3-stage recovery strategy:
+                    #   retry 1 → normal retry (model may self-correct)
+                    #   retry 2 → strip the bad assistant message with the
+                    #              tool_calls and inject a JSON corrective
+                    #   retry 3 → triggers the standard fallback chain, so the
+                    #              next model gets a chance
+                    if classified.reason == FailoverReason.invalid_tool_args:
+                        if retry_count == 1:
+                            self._vprint(
+                                f"{self.log_prefix}⚠️  Model generated invalid "
+                                f"tool-call JSON — retrying (attempt "
+                                f"{retry_count}/{max_retries})...",
+                                force=True,
+                            )
+                        elif retry_count == 2:
+                            self._vprint(
+                                f"{self.log_prefix}⚠️  Model repeated invalid "
+                                f"tool-call JSON — injecting corrective and "
+                                f"retrying...",
+                                force=True,
+                            )
+                            # Strip the most recent assistant message that
+                            # carried tool_calls so the next turn can retry.
+                            _stripped = 0
+                            for _i in range(len(messages) - 1, -1, -1):
+                                _m = messages[_i]
+                                if (
+                                    isinstance(_m, dict)
+                                    and _m.get("role") == "assistant"
+                                    and _m.get("tool_calls")
+                                ):
+                                    messages.pop(_i)
+                                    _stripped += 1
+                                    break  # only one
+                            if _stripped > 0:
+                                self._vprint(
+                                    f"{self.log_prefix}🔧 Stripped {_stripped} "
+                                    f"bad assistant message(s)",
+                                    force=True,
+                                )
+                            # Inject a JSON-corrective reminder so the model
+                            # knows how to format arguments properly.
+                            _corrective = (
+                                "IMPORTANT: When calling a tool, you MUST "
+                                "format the arguments as valid JSON. Every "
+                                "argument value must be proper JSON (strings "
+                                "in double quotes, numbers without quotes, "
+                                "booleans as true/false, no trailing commas, "
+                                "no unmatched brackets). "
+                                'Example: {"query": "price of bitcoin"} '
+                                'NOT {"query: price of bitcoin"}. '
+                                "Validate your JSON before submitting."
+                            )
+                            messages.append({"role": "user", "content": _corrective})
+                            # Keep role alternation clean: drop the tool result
+                            # that preceded the stripped assistant message.
+                            if messages and messages[-1].get("role") == "tool":
+                                messages.pop()
+
                     retry_count += 1
                     elapsed_time = time.time() - api_start_time
                     self._touch_activity(
